@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -20,6 +22,75 @@ namespace ModernWestern.TiltSimulator.Tests
             Assert.Less(inHand.z, 0f, inHand.ToString());
 
             Assert.AreEqual(1f, inHand.magnitude, 1e-4f);
+        }
+
+        [Test]
+        public void RoundPad_ACircleOnThePad_IsACircleOfTilt_AndTheSquarePadsIsNot()
+        {
+            // A phone turned in a circle leans the same angle all the way round. The square pad turns the phone sideways
+            // and then forward, so a circle on it leans less in the diagonals: a rhombus, not a circle.
+            foreach (var radius in new[] { 0.25f, 0.5f, 0.75f, 0.9f })
+            {
+                var round = Leans_Internal(radius, true);
+
+                var square = Leans_Internal(radius, false);
+
+                Assert.AreEqual(1f, round.Min() / round.Max(), 1e-3f, $"round pad, radius {radius}: the same lean all the way round");
+
+                Assert.AreEqual(radius * TiltSimulator.MaxTilt, round.Average(), 0.02f, $"round pad, radius {radius}: how far is the distance");
+
+                if (radius >= 0.5f)
+                {
+                    Assert.Less(square.Min() / square.Max(), 0.99f, $"square pad, radius {radius}: not a cone");
+                }
+            }
+
+            // The shadow of the game goes by the lean to the fourth (QuartIn): at 45 degrees the square pad's circle gives
+            // 0.90 of the radius in its diagonals (0.896 measured), the round pad's 1.00.
+            var diagonal = Leans_Internal(0.75f, false);
+
+            Assert.AreEqual(0.896f, Mathf.Pow(diagonal.Min() / diagonal.Max(), 4f), 0.01f);
+        }
+
+        [Test]
+        public void RoundPad_LeansTowardWhereTheDotIs_AndTheFourEdgesAreTheSame()
+        {
+            for (var degrees = 0f; degrees < 360f; degrees += 15f)
+            {
+                var point = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * 0.6f;
+
+                var normal = TiltMath.OrientationOf(HoldPose.Upright, TiltMath.PadTilt(point, true)) * Vector3.forward;
+
+                Assert.AreEqual(degrees, (Mathf.Atan2(normal.y, normal.x) * Mathf.Rad2Deg + 360f) % 360f, 0.05f, "toward the dot");
+            }
+
+            foreach (var edge in new[] { Vector2.right, Vector2.left, Vector2.up, Vector2.down })
+            {
+                AssertNear(edge * TiltSimulator.MaxTilt, TiltMath.PadTilt(edge, true));
+
+                AssertNear(edge * TiltSimulator.MaxTilt, TiltMath.PadTilt(edge, false));
+            }
+
+            // Past the circle it holds at the edge, in the same direction.
+            var corner = TiltMath.PadTilt(Vector2.one, true);
+
+            Assert.AreEqual(TiltSimulator.MaxTilt, Vector3.Angle(Vector3.forward, TiltMath.OrientationOf(HoldPose.Upright, corner) * Vector3.forward), 0.01f);
+        }
+
+        [Test]
+        public void SquarePad_IsTheOneOfBefore_AndTheConeHelpersGoBothWays()
+        {
+            foreach (var point in new[] { new Vector2(0.3f, -0.8f), new Vector2(1f, 1f), new Vector2(-1f, 0.4f), new Vector2(2f, -3f) })
+            {
+                var clamped = new Vector2(Mathf.Clamp(point.x, -1f, 1f), Mathf.Clamp(point.y, -1f, 1f));
+
+                AssertNear(clamped * TiltSimulator.MaxTilt, TiltMath.PadTilt(point, false));
+            }
+
+            foreach (var lean in new[] { new Vector2(10f, 20f), new Vector2(-45f, 0f), new Vector2(0f, -30f), new Vector2(31.8f, 31.8f), new Vector2(-40f, 40f) })
+            {
+                AssertNear(lean, TiltMath.ConeOf(TiltMath.ConeTilt(lean)));
+            }
         }
 
         [Test]
@@ -102,6 +173,23 @@ namespace ModernWestern.TiltSimulator.Tests
             Assert.AreEqual(0f, right.x, 1e-4f);
 
             Assert.AreEqual(1f, Mathf.Abs(right.y), 1e-4f);
+        }
+
+        // How far the screen leans, in degrees, round a circle of the pad.
+        private static List<float> Leans_Internal(float radius, bool round)
+        {
+            var leans = new List<float>();
+
+            for (var degrees = 0f; degrees < 360f; degrees += 5f)
+            {
+                var point = new Vector2(Mathf.Cos(degrees * Mathf.Deg2Rad), Mathf.Sin(degrees * Mathf.Deg2Rad)) * radius;
+
+                var normal = TiltMath.OrientationOf(HoldPose.Upright, TiltMath.PadTilt(point, round)) * Vector3.forward;
+
+                leans.Add(Vector3.Angle(Vector3.forward, normal));
+            }
+
+            return leans;
         }
 
         internal static void AssertNear(Vector3 expected, Vector3 actual)

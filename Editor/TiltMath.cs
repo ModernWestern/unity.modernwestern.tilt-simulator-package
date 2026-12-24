@@ -45,6 +45,64 @@ namespace ModernWestern.TiltSimulator
         }
 
         /// <summary>
+        /// The tilt a point on the pad gives, for the pad's x and y in -1 to 1. Square pad (<paramref name="round"/> off):
+        /// each axis on its own, up to <see cref="TiltSimulator.MaxTilt"/>. Round pad: the point's direction is where the
+        /// phone leans and its distance from the centre (up to 1) how much, so a circle on the pad tilts the phone in a
+        /// cone, as a real phone turned in a circle does (see <see cref="ConeTilt"/>).
+        /// </summary>
+        public static Vector2 PadTilt(Vector2 pad, bool round)
+        {
+            pad = new Vector2(Mathf.Clamp(pad.x, -1f, 1f), Mathf.Clamp(pad.y, -1f, 1f));
+
+            if (!round)
+            {
+                return pad * TiltSimulator.MaxTilt;
+            }
+
+            var size = pad.magnitude;
+
+            return ConeTilt(size > 1f ? pad / size * TiltSimulator.MaxTilt : pad * TiltSimulator.MaxTilt);
+        }
+
+        /// <summary>
+        /// The <see cref="TiltSimulator.Tilt"/> that leans the phone <c>lean.magnitude</c> degrees (up to
+        /// <see cref="TiltSimulator.MaxTilt"/>) toward <c>lean</c>'s direction (x: the right side goes away; y: the top
+        /// goes away): the screen faces the same way as on a phone leaned that far that way, whichever the way. Tilt
+        /// itself is two turns, sideways and then forward, so a circle of Tilt values is not a cone; a circle of
+        /// <see cref="ConeTilt"/> values is. Along an axis it is the same as Tilt.
+        /// </summary>
+        public static Vector2 ConeTilt(Vector2 lean)
+        {
+            var degrees = Mathf.Min(lean.magnitude, TiltSimulator.MaxTilt);
+
+            if (degrees < 1e-4f)
+            {
+                return Vector2.zero;
+            }
+
+            var way = lean.normalized * Mathf.Sin(degrees * Mathf.Deg2Rad);
+
+            return new Vector2(Mathf.Atan2(way.x, Mathf.Cos(degrees * Mathf.Deg2Rad)), Mathf.Asin(Mathf.Clamp(way.y, -1f, 1f))) * Mathf.Rad2Deg;
+        }
+
+        /// <summary>
+        /// The other way round: how far and which way the phone leans for a <see cref="TiltSimulator.Tilt"/> (the
+        /// <see cref="ConeTilt"/> argument that gives it).
+        /// </summary>
+        public static Vector2 ConeOf(Vector2 tilt)
+        {
+            var a = tilt.x * Mathf.Deg2Rad;
+
+            var b = tilt.y * Mathf.Deg2Rad;
+
+            var across = new Vector2(Mathf.Cos(b) * Mathf.Sin(a), Mathf.Sin(b));
+
+            var size = across.magnitude;
+
+            return size < 1e-6f ? Vector2.zero : across / size * (Mathf.Atan2(size, Mathf.Cos(b) * Mathf.Cos(a)) * Mathf.Rad2Deg);
+        }
+
+        /// <summary>
         /// The phone's orientation in a world where y is up and the player stands on the +z side, before the attitude
         /// sensor's reference is applied: upright facing the player is the identity.
         /// </summary>

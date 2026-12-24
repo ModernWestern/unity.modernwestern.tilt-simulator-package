@@ -19,6 +19,8 @@ namespace ModernWestern.TiltSimulator
 
         private const string OpenedKey = "TiltSimulator.Opened";
 
+        private const string RoundPadKey = "TiltSimulator.RoundPad";
+
         private static readonly Color PadColor = new(0.16f, 0.16f, 0.16f);
 
         private static readonly Color Accent = new(0.55f, 0.42f, 0.95f);
@@ -28,6 +30,17 @@ namespace ModernWestern.TiltSimulator
         private Vector2 _gestureAxis;
 
         private Vector2 _scroll;
+
+        /// <summary>
+        /// Whether the pad leans the phone in a cone (a round pad: the direction is where it leans, the distance from the
+        /// centre how much) and not each axis on its own. Off by default; kept in the editor's preferences, not in the
+        /// project.
+        /// </summary>
+        public static bool RoundPad
+        {
+            get => EditorPrefs.GetBool(RoundPadKey, false);
+            set => EditorPrefs.SetBool(RoundPadKey, value);
+        }
 
         [MenuItem("Window/Analysis/Tilt Simulator")]
         public static void Open()
@@ -133,6 +146,11 @@ namespace ModernWestern.TiltSimulator
                     GUILayout.FlexibleSpace();
                 }
 
+                RoundPad = EditorGUILayout.ToggleLeft(new GUIContent("Round pad",
+                    "Lean the phone in a cone: the direction from the centre is where it leans and the distance how much, so " +
+                    "a circle on the pad is a circle of tilt, as when a real phone is turned in a circle. Off: each axis on its own."),
+                    RoundPad);
+
                 Keys_Internal();
 
                 Readings_Internal();
@@ -220,7 +238,7 @@ namespace ModernWestern.TiltSimulator
 
         private void Readings_Internal()
         {
-            var tilt = TiltSimulator.Tilt;
+            var tilt = RoundPad ? TiltMath.ConeOf(TiltSimulator.Tilt) : TiltSimulator.Tilt;
 
             EditorGUILayout.Space(4f);
 
@@ -251,7 +269,7 @@ namespace ModernWestern.TiltSimulator
 
             var y = Mathf.Clamp((pad.center.y - mouse.y) / (pad.height * 0.5f), -1f, 1f);
 
-            return new Vector2(x, y) * TiltSimulator.MaxTilt;
+            return TiltMath.PadTilt(new Vector2(x, y), RoundPad);
         }
 
         // The pad, its cross and the phone drawn in perspective, seen from the player.
@@ -313,7 +331,14 @@ namespace ModernWestern.TiltSimulator
 
             Handles.DrawAAPolyLine(3f, outline[1], outline[2]);
 
-            var tilt = TiltSimulator.Tilt / TiltSimulator.MaxTilt;
+            if (RoundPad)
+            {
+                Handles.color = new Color(1f, 1f, 1f, 0.12f);
+
+                Handles.DrawWireDisc(pad.center, Vector3.forward, pad.width * 0.5f);
+            }
+
+            var tilt = (RoundPad ? TiltMath.ConeOf(TiltSimulator.Tilt) : TiltSimulator.Tilt) / TiltSimulator.MaxTilt;
 
             var dot = new Vector2(pad.center.x + tilt.x * pad.width * 0.5f, pad.center.y - tilt.y * pad.height * 0.5f);
 

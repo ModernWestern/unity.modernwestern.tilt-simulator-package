@@ -74,6 +74,7 @@ Handling** set to *Input System Package (New)* or *Both*.
 | **Simulate the phone's sensors** | Adds the virtual sensors. Off, it removes them. |
 | **Held** | How the phone is held before tilting it: *In Hand* (leaning back 40°), *Upright* or *Flat* (on a table, face up). |
 | **Sensors** | Which sensors the phone has. Leaving one out is a phone without that sensor. |
+| **Round pad** | Off by default, kept in your editor's preferences. The pad then tilts the phone in a cone: the direction from the centre is where it leans and the distance how much (up to 60° at the edge of the circle). A circle dragged on the pad is a circle of tilt, as when a real phone is turned in a circle; with the square pad each axis turns on its own, so the diagonals lean less. From code: `TiltMath.ConeTilt(lean)` gives the `Tilt` for a lean of that many degrees that way, and `TiltMath.ConeOf(tilt)` the other way round. |
 | **Rest** / **Wiggle** / **Nod** | Straightens it, rocks it side to side once, or tips it back and forth once. |
 | Readings | What each sensor reads now, in the screen's axes. *(off)* means the game turned that sensor off. |
 
