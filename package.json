@@ -1,6 +1,6 @@
 {
   "name": "com.modernwestern.tilt-simulator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "Tilt Simulator",
   "description": "Tilt a virtual phone from an editor window and feed the Input System's motion sensors with it: attitude, gravity, gyroscope and accelerometer. Test tilt, parallax and motion controls in Play mode without building to a device.",
   "unity": "2022.3",

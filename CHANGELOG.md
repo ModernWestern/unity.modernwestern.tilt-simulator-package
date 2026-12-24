@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## 1.1.0 - 2026-12-24
 
 - Interruptor **Round pad** en la ventana (apagado por defecto, guardado en las preferencias del editor, no en el proyecto): el
   recuadro inclina el teléfono en cono, con la dirección desde el centro como hacia dónde se inclina y la distancia como
