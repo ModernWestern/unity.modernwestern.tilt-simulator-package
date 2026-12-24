@@ -76,6 +76,7 @@ Input Handling**, *Input System Package (New)* o *Both*.
 | **Simulate the phone's sensors** | Agrega los sensores virtuales. Apagado, los quita. |
 | **Held** | Cómo se sostiene antes de inclinarlo: *In Hand* (40° hacia atrás), *Upright* (parado) o *Flat* (en la mesa, boca arriba). |
 | **Sensors** | Qué sensores tiene el teléfono. Quitar uno equivale a un teléfono sin ese sensor. |
+| **Round pad** | Apagado por defecto, se guarda en las preferencias de tu editor. El recuadro inclina entonces el teléfono en cono: la dirección desde el centro es hacia dónde se inclina y la distancia, cuánto (hasta 60° en el borde del círculo). Un círculo arrastrado en el recuadro es un círculo de inclinación, como cuando se gira un teléfono real en círculo; con el recuadro cuadrado cada eje gira por su cuenta y las diagonales se inclinan menos. Desde código: `TiltMath.ConeTilt(lean)` da el `Tilt` de una inclinación de esos grados hacia ese lado, y `TiltMath.ConeOf(tilt)` el camino contrario. |
 | **Rest** / **Wiggle** / **Nod** | Lo endereza, lo mece de lado a lado una vez o lo cabecea una vez. |
 | Lecturas | Lo que lee cada sensor ahora, en los ejes de la pantalla. *(off)* indica que el juego apagó ese sensor. |
 
